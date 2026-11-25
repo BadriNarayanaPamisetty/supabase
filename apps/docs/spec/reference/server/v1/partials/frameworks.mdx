@@ -5,11 +5,11 @@ title: Frameworks
 
 `@supabase/server` middleware runs inside Hono, H3, Elysia, NestJS, and TanStack Start through a bridge: one file you copy into your project. The bridge runs a `@supabase/middleware` entry array in the framework's own middleware slot. Your route handlers then read `supabase`, `jwtClaims`, and any other key the entries contribute from the place your framework keeps per-request state.
 
-The framework adapters (`@supabase/server/adapters/*`) predate the middleware engine. They are deprecated and will be removed on December 1, 2026. The bridges on this page replace them. If you use an adapter today, read [Moving off the adapters](/docs/reference/server/frameworks#moving-off-the-adapters) before you change anything. One step in that migration can open an endpoint up without an error.
+The framework adapters (`@supabase/server/adapters/*`) predate the middleware engine. They were removed in `@supabase/server` 2.0.0, on the December 1, 2026 date announced when they were deprecated in 1.9.1. The bridges on this page replace them. If you still import an adapter, read [Moving off the adapters](/docs/reference/server/frameworks#moving-off-the-adapters) before you change anything. One step in that migration can open an endpoint up without an error.
 
 <Admonition type="note" title="Versions">
 
-The bridges need `@supabase/server` 1.6.0 or later and Node 22 or later. `withRequiredClaims` shipped in 1.5.1 and the entry form of `withSupabase` in 1.6.0. Releases before 1.5.1 have no `/middleware/*` exports.
+The bridges need `@supabase/server` 1.6.0 or later and Node 22 or later, so they work on 1.x as well as 2.x. `withRequiredClaims` shipped in 1.5.1 and the entry form of `withSupabase` in 1.6.0. Releases before 1.5.1 have no `/middleware/*` exports. The adapters exist only on 1.x.
 
 The bridge file imports `@supabase/middleware`, so add it to your project as a direct dependency. `@supabase/server` depends on it, but a strict package manager such as pnpm does not let your code import a transitive dependency.
 
@@ -270,7 +270,7 @@ The bridge files live in the server repository under [`examples/frameworks`](htt
 
 Each adapter solved the same problem in a framework-specific way: build a `SupabaseContext` and stash it where the handler can reach it. That meant a published entry point, a peer dependency range, and a release cycle per framework, all to wrap one call. The engine replaced the model. A middleware is now an entry, a `(handler) => handler` wrapper over the Web `Request` and `Response` pair, and `withSupabaseClient()`, `withSupabaseAdminClient()`, `withRequiredClaims()`, and the rest are ordinary entries you compose. What remains is the bridge, and it belongs in your project, not in a package that has to track your framework's major versions.
 
-The adapters are deprecated. They still work today and will be removed on December 1, 2026. `withSupabase(config, handler)` from `@supabase/server` is not part of this change.
+The adapters were removed in 2.0.0. They still work on 1.x, so you can do this migration before you take the major or as part of taking it. `withSupabase(config, handler)` from `@supabase/server` is not part of this change.
 
 Three changes come with the migration. The first can open an endpoint up.
 
@@ -385,7 +385,7 @@ Do the steps in order. The auth inventory comes before any code change, because 
 <RefSubLayout.EducationRow>
   <RefSubLayout.Details>
 
-    The bridges need `@supabase/server` 1.6.0 or later and Node 22 or later.
+    The bridges need `@supabase/server` 1.6.0 or later and Node 22 or later. They work the same on 1.x and 2.x, so you can migrate first and take the major afterwards.
 
     Then decide whether you need the response phase: an entry that sees the outgoing response and can rewrite it, which is what CORS and header-stamping middleware do. The table at the top of this page says what survives per framework. If you only read `supabase` inside a handler, you do not need it.
 
